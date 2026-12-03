@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GhostNotes: meeting notes that stay on your Mac</title>
+<meta name="description" content="A menu bar app that records both sides of any call on your Mac and writes an Obsidian note with the summary, decisions, action items and transcript. Everything runs on the Mac.">
+<link rel="canonical" href="https://ritvikdayal.github.io/ghostnotes/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="GhostNotes: be in the meeting, GhostNotes takes the notes">
+<meta property="og:description" content="Records both sides of any call on your Mac and writes an Obsidian note. No bot, no account, no upload.">
+<meta property="og:url" content="https://ritvikdayal.github.io/ghostnotes/">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#07080a">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@200;300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --ground:#07080a; --panel:#0d0f12; --rule:#1c1f24; --rule2:#2a2d33; --text:#eceded; --soft:#a4a9af; --muted:#8b9096; --dim:#6c7178; --faint:#5d6168; --you:#ffb26b; --them:#9fe6ff; --rec:#ff5a36; --gutter:clamp(16px,3vw,40px); --ph:78%; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  html, body { overflow-x: clip; }
+  body { margin: 0; background: var(--ground); color: var(--text); font-family: Archivo, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: var(--text); }
+  a:hover { color: var(--you); }
+  ::selection { background: var(--you); color: var(--ground); }
+  :focus-visible { outline: 1px solid var(--you); outline-offset: 4px; }
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  .skip { position: absolute; left: 16px; top: -80px; z-index: 20; background: var(--text); color: var(--ground); padding: 12px 16px; font: 500 13px 'JetBrains Mono', monospace; text-decoration: none; }
+  .skip:focus { top: 56px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding-left: var(--gutter); padding-right: var(--gutter); }
+  .lnk { text-decoration: none; border-bottom: 1px solid #3a3e45; padding-bottom: 2px; }
+  .lnk:hover { border-color: var(--you); }
+
+  /* Motion */
+  .lvl { transform-origin: center; animation: lvl .9s ease-in-out infinite both; }
+  .rec { animation: rec 1.8s ease-in-out infinite; }
+  .head { animation: head 14s linear infinite; }
+  .rise { animation: rise 1.2s cubic-bezier(.16,1,.3,1) both; }
+  .drop { animation: drop 1s cubic-bezier(.16,1,.3,1) both; }
+  .tape { animation: tape 40s linear infinite; }
+  @keyframes lvl { 0%,100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+  @keyframes rec { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+  @keyframes head { from { left: 0%; } to { left: 100%; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(36px); } to { opacity: 1; transform: none; } }
+  @keyframes drop { from { transform: translateY(-110%); } to { transform: none; } }
+  @keyframes tape { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .lvl, .rec, .head, .rise, .drop, .tape { animation: none; }
+    .head { opacity: 0; }
+    .cap { transition: none; }
+  }
+
+  /* Header and the capsule */
+  header { position: relative; height: 0; z-index: 5; }
+  .bar { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: flex-start; padding: 22px var(--gutter) 0; font-size: 12px; letter-spacing: .04em; color: var(--muted); }
+  .brand { text-decoration: none; font-size: 15px; font-weight: 500; letter-spacing: -.01em; }
+  .bar nav { display: flex; gap: 24px; }
+  .notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); }
+  .notch .drop { display: flex; flex-direction: column; align-items: center; animation-delay: .15s; }
+  .cap { position: relative; width: 210px; min-height: 38px; background: #000; border-radius: 0 0 22px 22px; box-shadow: 0 20px 60px rgba(0,0,0,.7); transition: width .55s cubic-bezier(.16,1,.3,1); }
+  .cap.open { width: 300px; }
+  .fillet { position: absolute; top: 0; width: 14px; height: 14px; }
+  .fillet.l { left: -14px; background: radial-gradient(circle at 0 100%, transparent 13.5px, #000 14px); }
+  .fillet.r { right: -14px; background: radial-gradient(circle at 100% 100%, transparent 13.5px, #000 14px); }
+  .capbtn { width: 100%; min-height: 38px; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 0 18px; background: transparent; border: 0; border-radius: 0 0 22px 22px; color: var(--text); cursor: pointer; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--rec); }
+  .clock { font-size: 12px; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+  .levels { display: flex; align-items: center; gap: 2px; height: 14px; }
+  .levels i { width: 2px; border-radius: 1px; background: var(--you); }
+  .levels i.t { background: var(--them); }
+  .acts { display: none; gap: 6px; padding: 2px 12px 14px; justify-content: center; font-size: 12px; }
+  .cap.open .acts { display: flex; }
+  .acts span { display: inline-flex; align-items: center; min-height: 30px; padding: 0 14px; background: #1a1c20; border-radius: 999px; }
+  .hint { margin: 14px 0 0; font-size: 11px; letter-spacing: .06em; color: var(--faint); }
+
+  /* Hero */
+  .hero { position: relative; padding-top: clamp(130px, 13vw, 176px); }
+  h1 { margin: 0; font-weight: 300; font-size: clamp(44px, 7.4vw, 112px); line-height: .92; letter-spacing: -.052em; }
+  h1 span { display: block; animation-delay: .3s; }
+  h1 span + span { color: var(--dim); animation-delay: .45s; }
+  .lede { margin-top: clamp(36px, 4vw, 52px); display: flex; flex-wrap: wrap; gap: 32px 64px; justify-content: space-between; align-items: flex-end; animation-delay: .65s; }
+  .lede p { margin: 0; flex: 0 1 520px; font-size: 19px; line-height: 1.5; color: var(--soft); }
+  .ctas { display: flex; flex-wrap: wrap; gap: 28px; align-items: center; }
+  .cta { display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; background: var(--text); color: var(--ground); text-decoration: none; font-size: 15px; font-weight: 500; border-radius: 3px; transition: background .2s; }
+  .cta:hover { background: #fff; color: var(--ground); }
+  .meta { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  .band { position: relative; margin-top: clamp(44px, 5vw, 72px); height: 248px; animation-delay: .85s; }
+  .glow { position: absolute; left: var(--ph); top: 50%; width: 900px; height: 420px; transform: translate(-50%, -50%); background: radial-gradient(ellipse at 50% 40%, rgba(255,178,107,.13), transparent 55%), radial-gradient(ellipse at 50% 62%, rgba(159,230,255,.11), transparent 55%); pointer-events: none; }
+  .axis { position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: linear-gradient(90deg, transparent, var(--rule2) 12%, var(--rule2) var(--ph), transparent calc(var(--ph) + .2%)); }
+  .window { position: absolute; inset: 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 calc(var(--ph) - .4%), transparent var(--ph)); mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 calc(var(--ph) - .4%), transparent var(--ph)); }
+  .tape { display: flex; flex-direction: column; width: max-content; height: 100%; }
+  .lane { flex: 1; display: flex; gap: 4px; }
+  .lane.up { align-items: flex-end; padding-bottom: 1px; }
+  .lane.down { align-items: flex-start; padding-top: 1px; }
+  .lane i { flex: 0 0 4px; }
+  .lane.up i { background: var(--you); border-radius: 2px 2px 0 0; }
+  .lane.down i { background: var(--them); border-radius: 0 0 2px 2px; }
+  .playhead { position: absolute; left: var(--ph); top: -6px; bottom: -6px; width: 1px; background: var(--text); box-shadow: 0 0 18px rgba(236,237,238,.8); }
+  .reclabel { position: absolute; left: calc(var(--ph) + 16px); top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+  .lanelabel { position: absolute; left: var(--gutter); font-size: 11px; letter-spacing: .1em; }
+  .lanelabel.you { top: 18px; color: var(--you); }
+  .lanelabel.them { bottom: 18px; color: var(--them); }
+
+  /* The call and the note */
+  section.block { padding-top: clamp(120px, 14vw, 200px); }
+  .demo { padding-top: clamp(110px, 13vw, 180px); }
+  .legend { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-bottom: 20px; }
+  .legend b { font-weight: 400; }
+  .call { position: relative; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 34px 0 30px; }
+  .wave { position: relative; height: 172px; display: flex; flex-direction: column; }
+  .half { flex: 1; display: flex; gap: 2px; }
+  .half.up { align-items: flex-end; }
+  .half.down { align-items: flex-start; }
+  .half i { flex: 1 1 0; min-width: 1px; }
+  .half.up i { background: var(--you); border-radius: 1px 1px 0 0; }
+  .half.down i { background: var(--them); border-radius: 0 0 1px 1px; }
+  .mid { height: 1px; background: var(--rule2); }
+  .head { position: absolute; top: -10px; bottom: -10px; width: 1px; background: var(--text); box-shadow: 0 0 12px rgba(236,237,238,.6); }
+  .mark { position: absolute; top: -20px; display: flex; flex-direction: column; align-items: flex-start; }
+  .mark::before { content: ""; width: 1px; height: 206px; background: repeating-linear-gradient(var(--faint) 0 3px, transparent 3px 6px); }
+  .mark span { font-size: 11px; color: var(--soft); white-space: nowrap; padding-top: 8px; }
+  .ticks { display: flex; justify-content: space-between; font-size: 11px; color: var(--faint); padding-top: 40px; }
+
+  .pair { margin-top: clamp(80px, 9vw, 128px); display: flex; flex-wrap: wrap; gap: 48px 80px; align-items: flex-start; }
+  .aside { flex: 1 1 300px; position: sticky; top: 120px; display: flex; flex-direction: column; gap: 18px; }
+  .aside p { margin: 0; }
+  .eyebrow { font-size: 12px; color: var(--muted); }
+  .say { font-size: clamp(30px, 3.2vw, 44px); font-weight: 300; line-height: 1.08; letter-spacing: -.035em; }
+  .body { font-size: 16px; line-height: 1.6; color: var(--soft); max-width: 40ch; }
+  .note { flex: 1.5 1 560px; min-width: 0; background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: clamp(24px, 3.4vw, 48px); display: flex; flex-direction: column; gap: 28px; }
+  .props { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 28px; font-size: 13px; padding-bottom: 26px; border-bottom: 1px solid var(--rule); }
+  .props dt { color: var(--dim); }
+  .props dd { margin: 0; }
+  .note h3 { margin: 0; font-size: 34px; font-weight: 400; letter-spacing: -.03em; }
+  .note section { display: flex; flex-direction: column; gap: 10px; }
+  .note h4 { margin: 0; font: 400 11px 'JetBrains Mono', monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+  .note p, .note label { margin: 0; font-size: 17px; line-height: 1.55; }
+  .note label { display: flex; gap: 12px; align-items: baseline; }
+  .note input { width: 16px; height: 16px; accent-color: var(--you); transform: translateY(2px); }
+  .note .tx { padding-top: 22px; border-top: 1px solid var(--rule); }
+  .note .tx p { font-size: 15px; line-height: 1.6; color: var(--soft); }
+  .note .ts { font-size: 12px; color: var(--faint); }
+
+  /* Rows: promises and specifications */
+  h2.label { margin: 0 0 48px; font: 400 12px 'JetBrains Mono', monospace; color: var(--muted); }
+  .rows { margin: 0; border-top: 1px solid var(--rule); }
+  .row { display: flex; flex-wrap: wrap; gap: 12px 40px; padding: 40px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+  .row .n { flex: 0 0 64px; font-size: 12px; color: var(--faint); }
+  .row .big { margin: 0; flex: 1 1 480px; font-size: clamp(32px, 4.2vw, 60px); font-weight: 300; line-height: 1; letter-spacing: -.04em; }
+  .row .why { margin: 0; flex: 0 1 380px; font-size: 16px; line-height: 1.6; color: var(--soft); }
+  .spec { gap: 6px 40px; padding: 22px 0; align-items: flex-start; }
+  .spec dt { flex: 0 0 200px; font-size: 12px; color: var(--muted); padding-top: 4px; }
+  .spec dd { margin: 0; flex: 1 1 440px; font-size: 17px; line-height: 1.55; }
+
+  /* Install */
+  .install { display: flex; flex-wrap: wrap; gap: 40px 80px; align-items: flex-start; }
+  .install h2 { margin: 0; font-size: clamp(36px, 4.2vw, 60px); font-weight: 300; line-height: 1; letter-spacing: -.04em; }
+  .install .lnk { align-self: flex-start; font-size: 13px; }
+  .term { flex: 1.5 1 560px; min-width: 0; border: 1px solid var(--rule); border-radius: 6px; background: var(--panel); }
+  .term-top { display: flex; justify-content: space-between; align-items: center; padding: 8px 8px 8px 20px; border-bottom: 1px solid var(--rule); font-size: 12px; color: var(--faint); }
+  .copy { min-height: 44px; min-width: 84px; padding: 0 16px; background: transparent; border: 1px solid var(--rule2); border-radius: 3px; color: var(--text); font: 12px 'JetBrains Mono', monospace; cursor: pointer; }
+  .copy:hover { border-color: var(--text); }
+  .term pre { margin: 0; padding: 24px 22px 28px; overflow-x: auto; font: 14px/2 'JetBrains Mono', monospace; }
+  .term pre span { color: var(--faint); user-select: none; }
+
+  /* Finale and footer */
+  .end { padding-top: clamp(140px, 16vw, 240px); padding-bottom: clamp(100px, 10vw, 140px); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 36px; }
+  .keys { display: flex; gap: 14px; }
+  .key { width: 84px; height: 84px; display: flex; align-items: flex-end; padding: 12px; border-radius: 14px; background: linear-gradient(#1a1c20, #111316); border: 1px solid var(--rule2); box-shadow: inset 0 -4px 0 #0b0c0e, 0 18px 40px rgba(0,0,0,.5); font-size: 30px; font-weight: 300; }
+  .key.r { align-items: center; justify-content: center; padding: 0; border-color: var(--you); box-shadow: inset 0 -4px 0 #0b0c0e, 0 0 40px rgba(255,178,107,.25); font-size: 32px; font-weight: 400; color: var(--you); }
+  .end h2 { margin: 0; font-size: clamp(36px, 5vw, 72px); font-weight: 300; line-height: 1; letter-spacing: -.045em; }
+  .end h2 span { color: var(--dim); }
+  .consent { margin: 0; max-width: 56ch; font-size: 13px; line-height: 1.6; color: var(--muted); }
+  footer { border-top: 1px solid var(--rule); }
+  footer .wrap { padding-top: 28px; padding-bottom: 36px; display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; font-size: 12px; color: var(--muted); }
+
+  /* Phones: the capsule drops below the top bar, the playhead moves left, labels that would collide go */
+  @media (max-width: 760px) {
+    :root { --ph: 62%; }
+    .notch { top: 58px; }
+    .cap { border-radius: 22px; }
+    .capbtn { border-radius: 22px; }
+    .fillet { display: none; }
+    .hero { padding-top: 180px; }
+    .lanelabel.them { max-width: 55%; }
+    .mark span { display: none; }
+    .aside { position: static; }
+    .spec dt { flex-basis: 100%; }
+  }
+</style>
+</head>
+<body>
+<a href="#main" class="skip">Skip to content</a>
+
+<header>
+  <div class="bar mono">
+    <a href="#top" class="brand" style="font-family: Archivo, sans-serif">GhostNotes</a>
+    <nav aria-label="Site">
+      <a href="#install" class="lnk" style="color: var(--muted)">Install</a>
+      <a href="https://github.com/RitvikDayal/ghostnotes" class="lnk">GitHub</a>
+    </nav>
+  </div>
+  <div class="notch">
+    <div class="drop">
+      <div class="cap" id="cap">
+        <span class="fillet l" aria-hidden="true"></span>
+        <span class="fillet r" aria-hidden="true"></span>
+        <button type="button" class="capbtn" id="capbtn" aria-expanded="false" aria-controls="acts">
+          <span style="display: flex; align-items: center; gap: 9px">
+            <span class="dot rec" aria-hidden="true"></span>
+            <span class="sr">A demo of the recording capsule. Recording for</span>
+            <span class="clock mono" data-clock>32:14</span>
+          </span>
+          <span class="levels" aria-hidden="true">
+            <i class="lvl" style="height: 10px"></i><i class="lvl" style="height: 14px; animation-delay: .25s"></i><i class="lvl" style="height: 8px; animation-delay: .5s"></i>
+            <span style="width: 6px"></span>
+            <i class="lvl t" style="height: 12px; animation-delay: .15s"></i><i class="lvl t" style="height: 14px; animation-delay: .4s"></i><i class="lvl t" style="height: 9px; animation-delay: .65s"></i>
+          </span>
+        </button>
+        <div class="acts" id="acts">
+          <span>Stop</span><span>Open note</span><span>Quick note</span>
+        </div>
+      </div>
+      <p class="hint mono" id="hint" aria-live="polite">Click the capsule</p>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <section id="top" class="hero" aria-labelledby="h1">
+    <div class="wrap">
+      <h1 id="h1"><span class="rise">Be in the meeting.</span><span class="rise">GhostNotes takes the notes.</span></h1>
+      <div class="lede rise">
+        <p>A menu bar app that records both sides of any call on your Mac and writes an Obsidian note with the summary, decisions, action items and transcript. Transcription and summary run on the Mac. No bot, no account, no upload.</p>
+        <div class="ctas">
+          <a href="#install" class="cta">Install for Apple Silicon</a>
+          <span class="meta mono">v1.0.0 &#183; MIT<br>macOS 14.4+</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="sr">Illustration: a recording in progress. Your microphone scrolls past as an amber sound wave above a line, the other people on the call as a blue wave below it, both arriving at a bright playhead marked REC.</p>
+    <div class="band rise" aria-hidden="true">
+      <div class="glow"></div>
+      <div class="axis"></div>
+      <div class="window">
+        <div class="tape">
+          <div class="lane up" id="tape-you"></div>
+          <div class="lane down" id="tape-them"></div>
+        </div>
+      </div>
+      <div class="playhead"></div>
+      <div class="reclabel mono"><span class="dot rec"></span><span>REC <span data-clock>32:14</span></span></div>
+      <span class="lanelabel you mono">YOU &#183; MIC</span>
+      <span class="lanelabel them mono">THEM &#183; THE MAC'S AUDIO</span>
+    </div>
+  </section>
+
+  <section class="wrap demo" aria-labelledby="h-demo">
+    <h2 id="h-demo" class="sr">From a call to a note</h2>
+    <p class="sr">Illustration: a 32 minute call drawn as one sound wave, your voice above the line in amber and the other people below it in blue, with marks where slides were captured and where you typed a note. Below it, the finished note.</p>
+
+    <div class="legend mono" aria-hidden="true">
+      <span><b style="color: var(--you)">&#9632;</b>&#160;You, microphone&#160;&#160;&#160;&#160;<b style="color: var(--them)">&#9632;</b>&#160;Them, the Mac's audio</span>
+      <span>Weekly sync &#183; 32:14</span>
+    </div>
+    <div class="call" aria-hidden="true">
+      <div class="wave" id="wave">
+        <div class="half up" id="wave-you"></div>
+        <div class="mid"></div>
+        <div class="half down" id="wave-them"></div>
+        <span class="head"></span>
+      </div>
+    </div>
+    <div class="ticks mono" aria-hidden="true">
+      <span>00:00</span><span>08:00</span><span>16:00</span><span>24:00</span><span>32:14</span>
+    </div>
+
+    <div class="pair">
+      <div class="aside">
+        <p class="eyebrow mono">A few minutes later, in your vault</p>
+        <p class="say">Every voice gets a name. Every decision gets a line. Every task gets an owner.</p>
+        <p class="body">Whisper transcribes each side, a local model writes the summary, and whatever you typed under My notes is kept word for word. Rename a speaker in Obsidian's properties, choose Update Note, and the whole note follows.</p>
+      </div>
+
+      <article class="note" aria-label="Example note">
+        <dl class="props mono">
+          <dt>date</dt><dd>2026-12-01, 10:30</dd>
+          <dt>duration</dt><dd>32 min</dd>
+          <dt>attendees</dt><dd style="color: var(--them)">Maya Patel</dd>
+          <dt>speaker_a</dt><dd><span style="border-bottom: 1px solid var(--them); padding-bottom: 1px">Maya Patel</span></dd>
+        </dl>
+        <h3>Weekly sync</h3>
+        <section>
+          <h4>Summary</h4>
+          <p>Maya and Alex agreed the release date and who writes the release notes.</p>
+        </section>
+        <section>
+          <h4>Decisions</h4>
+          <p>Ship 1.4 on Friday, after the memory fix lands.</p>
+        </section>
+        <section>
+          <h4>Action items</h4>
+          <label><input type="checkbox">Send the release notes <span style="color: var(--muted)">Maya Patel, by Thursday</span></label>
+        </section>
+        <section class="tx">
+          <h4>Transcript</h4>
+          <p><span class="ts mono">00:00:04&#160;&#160;</span><span style="color: var(--them)">Maya Patel</span>&#160; Let's start with the release date.</p>
+          <p><span class="ts mono">00:00:09&#160;&#160;</span><span style="color: var(--you)">Alex</span>&#160; Friday, if the memory fix is in.</p>
+        </section>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap block" aria-labelledby="h-promise">
+    <h2 id="h-promise" class="label">What it will not do</h2>
+    <div class="rows">
+      <div class="row">
+        <span class="n mono" aria-hidden="true">01</span>
+        <p class="big">Join your call.</p>
+        <p class="why">It records your microphone and the Mac's own audio, so Zoom, Meet, Teams, Slack huddles, FaceTime, Webex and browser calls all work, and nobody sees a new participant.</p>
+      </div>
+      <div class="row">
+        <span class="n mono" aria-hidden="true">02</span>
+        <p class="big">Send anything anywhere.</p>
+        <p class="why">No telemetry, no account, no API key. The models download once from Hugging Face, then everything runs offline on Apple Silicon.</p>
+      </div>
+      <div class="row">
+        <span class="n mono" aria-hidden="true">03</span>
+        <p class="big">Lose the recording.</p>
+        <p class="why">A crash, a quit or a full disk mid-call, and the recording comes back at the next launch. Forget to stop, and it asks after two minutes of silence.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap block" aria-labelledby="h-spec">
+    <h2 id="h-spec" class="label">Specifications</h2>
+    <dl class="rows">
+      <div class="row spec"><dt class="mono">Requires</dt><dd>A Mac with Apple Silicon, macOS 14.4 or later. Obsidian, or any folder of Markdown files.</dd></div>
+      <div class="row spec"><dt class="mono">Models</dt><dd>Whisper large-v3 turbo for speech, Qwen3 4B for the summary, through MLX. About 4 GB on disk. Any mlx-lm chat model can stand in.</dd></div>
+      <div class="row spec"><dt class="mono">The note</dt><dd>Summary, decisions, action items as tasks with owners, open questions, a timestamped transcript, and pictures of the slides people talked about.</dd></div>
+      <div class="row spec"><dt class="mono">Calendar</dt><dd>Names the note after the event and links attendees to their notes in your vault.</dd></div>
+      <div class="row spec"><dt class="mono">Screen shares</dt><dd>Asks macOS to keep its windows out of shares and recordings. That held in testing on macOS 15; Apple doesn't guarantee it for every app.</dd></div>
+      <div class="row spec"><dt class="mono">Signing</dt><dd>The prebuilt app isn't notarized and asks for permissions again after each update. Building from source avoids both.</dd></div>
+      <div class="row spec"><dt class="mono">License</dt><dd>MIT. Swift app, Python worker.</dd></div>
+    </dl>
+  </section>
+
+  <section id="install" class="wrap block install" aria-labelledby="h-install">
+    <div class="aside" style="position: static">
+      <h2 id="h-install">Install</h2>
+      <p class="body">Then point config.yaml at your vault and run make install. The README has every step, and a prebuilt app if you'd rather not build.</p>
+      <a href="https://github.com/RitvikDayal/ghostnotes#install" class="lnk mono">Full instructions</a>
+    </div>
+    <div class="term">
+      <div class="term-top mono">
+        <span>zsh</span>
+        <button type="button" class="copy" id="copy">Copy</button>
+      </div>
+<pre id="cmds"><span>$ </span>brew install uv ffmpeg
+<span>$ </span>git clone https://github.com/RitvikDayal/ghostnotes.git
+<span>$ </span>cd ghostnotes &amp;&amp; make setup</pre>
+    </div>
+  </section>
+
+  <section class="wrap end" aria-labelledby="h-end">
+    <div class="keys" aria-hidden="true">
+      <span class="key">&#8963;</span><span class="key">&#8997;</span><span class="key r">R</span>
+    </div>
+    <p class="sr">The shortcut is Control, Option, R.</p>
+    <h2 id="h-end">Press it to start.<br><span>Press it again for the note.</span></h2>
+    <p class="consent">Recording laws differ, and many places require everyone on the call to agree. GhostNotes doesn't announce itself, so telling people is up to you.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap mono">
+    <span>GhostNotes &#183; MIT &#183; No analytics on this page</span>
+    <a href="https://ritvikdayal.github.io/" class="lnk">Built by Ritvik Dayal</a>
+  </div>
+</footer>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>

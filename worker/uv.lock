@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = "==3.11.*"
 
 [[package]]
@@ -187,34 +187,34 @@ wheels = [
 
 [package.optional-dependencies]
 cudart = [
-    { name = "nvidia-cuda-runtime", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+    { name = "nvidia-cuda-runtime" },
 ]
 cufft = [
-    { name = "nvidia-cufft", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+    { name = "nvidia-cufft" },
 ]
 cufile = [
-    { name = "nvidia-cufile", marker = "sys_platform == 'linux'" },
+    { name = "nvidia-cufile" },
 ]
 cupti = [
-    { name = "nvidia-cuda-cupti", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+    { name = "nvidia-cuda-cupti" },
 ]
 curand = [
-    { name = "nvidia-curand", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+    { name = "nvidia-curand" },
 ]
 cusolver = [
-    { name = "nvidia-cusolver", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+    { name = "nvidia-cusolver" },
 ]
 cusparse = [
-    { name = "nvidia-cusparse", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+    { name = "nvidia-cusparse" },
 ]
 nvjitlink = [
-    { name = "nvidia-nvjitlink", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+    { name = "nvidia-nvjitlink" },
 ]
 nvrtc = [
-    { name = "nvidia-cuda-nvrtc", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+    { name = "nvidia-cuda-nvrtc" },
 ]
 nvtx = [
-    { name = "nvidia-nvtx", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+    { name = "nvidia-nvtx" },
 ]
 
 [[package]]
@@ -784,22 +784,6 @@ wheels = [
 ]
 
 [[package]]
-name = "psutil"
-version = "7.2.2"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/aa/c6/d1ddf4abb55e93cebc4f2ed8b5d6dbad109ecb8d63748dd2b20ab5e57ebe/psutil-7.2.2.tar.gz", hash = "sha256:0746f5f8d406af344fd547f1c8daa5f5c33dbc293bb8d6a16d80b4bb88f59372", size = 493740, upload-time = "2026-01-28T18:14:54.428Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/e7/36/5ee6e05c9bd427237b11b3937ad82bb8ad2752d72c6969314590dd0c2f6e/psutil-7.2.2-cp36-abi3-macosx_10_9_x86_64.whl", hash = "sha256:ed0cace939114f62738d808fdcecd4c869222507e266e574799e9c0faa17d486", size = 129090, upload-time = "2026-01-28T18:15:22.168Z" },
-    { url = "https://files.pythonhosted.org/packages/80/c4/f5af4c1ca8c1eeb2e92ccca14ce8effdeec651d5ab6053c589b074eda6e1/psutil-7.2.2-cp36-abi3-macosx_11_0_arm64.whl", hash = "sha256:1a7b04c10f32cc88ab39cbf606e117fd74721c831c98a27dc04578deb0c16979", size = 129859, upload-time = "2026-01-28T18:15:23.795Z" },
-    { url = "https://files.pythonhosted.org/packages/b5/70/5d8df3b09e25bce090399cf48e452d25c935ab72dad19406c77f4e828045/psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:076a2d2f923fd4821644f5ba89f059523da90dc9014e85f8e45a5774ca5bc6f9", size = 155560, upload-time = "2026-01-28T18:15:25.976Z" },
-    { url = "https://files.pythonhosted.org/packages/63/65/37648c0c158dc222aba51c089eb3bdfa238e621674dc42d48706e639204f/psutil-7.2.2-cp36-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:b0726cecd84f9474419d67252add4ac0cd9811b04d61123054b9fb6f57df6e9e", size = 156997, upload-time = "2026-01-28T18:15:27.794Z" },
-    { url = "https://files.pythonhosted.org/packages/8e/13/125093eadae863ce03c6ffdbae9929430d116a246ef69866dad94da3bfbc/psutil-7.2.2-cp36-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:fd04ef36b4a6d599bbdb225dd1d3f51e00105f6d48a28f006da7f9822f2606d8", size = 148972, upload-time = "2026-01-28T18:15:29.342Z" },
-    { url = "https://files.pythonhosted.org/packages/04/78/0acd37ca84ce3ddffaa92ef0f571e073faa6d8ff1f0559ab1272188ea2be/psutil-7.2.2-cp36-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:b58fabe35e80b264a4e3bb23e6b96f9e45a3df7fb7eed419ac0e5947c61e47cc", size = 148266, upload-time = "2026-01-28T18:15:31.597Z" },
-    { url = "https://files.pythonhosted.org/packages/b4/90/e2159492b5426be0c1fef7acba807a03511f97c5f86b3caeda6ad92351a7/psutil-7.2.2-cp37-abi3-win_amd64.whl", hash = "sha256:eb7e81434c8d223ec4a219b5fc1c47d0417b12be7ea866e24fb5ad6e84b3d988", size = 137737, upload-time = "2026-01-28T18:15:33.849Z" },
-    { url = "https://files.pythonhosted.org/packages/8c/c7/7bb2e321574b10df20cbde462a94e2b71d05f9bbda251ef27d104668306a/psutil-7.2.2-cp37-abi3-win_arm64.whl", hash = "sha256:8c233660f575a5a89e6d4cb65d9f938126312bca76d8fe087b947b3a1aaac9ee", size = 134617, upload-time = "2026-01-28T18:15:36.514Z" },
-]
-
-[[package]]
 name = "pyaml"
 version = "26.2.1"
 source = { registry = "https://pypi.org/simple" }
@@ -1035,16 +1019,14 @@ wheels = [
 
 [[package]]
 name = "senko"
-version = "0.1.0"
+version = "0.2.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "colour-science" },
     { name = "coremltools", marker = "sys_platform == 'darwin'" },
     { name = "hdbscan" },
-    { name = "llvmlite" },
     { name = "numba" },
     { name = "numpy" },
-    { name = "psutil" },
     { name = "pyyaml" },
     { name = "scikit-learn" },
     { name = "silero-vad", marker = "sys_platform != 'darwin'" },
@@ -1053,11 +1035,11 @@ dependencies = [
     { name = "torch", marker = "sys_platform != 'darwin'" },
     { name = "umap-learn" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/bc/ba/995bdaf55c8669d60bd41dc3b5491b84eb308d1efd20897f3c839764251f/senko-0.1.0.tar.gz", hash = "sha256:0cdbc62bbd0d04aa8f60788f138257d8a49d4afb6f470c94df86478c96a7d319", size = 80989103, upload-time = "2026-04-21T03:53:09.489Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a4/ad/ba7d63d31e9dba57cf1b575ec3bc18eadedc104b55886e3023fe509a01bb/senko-0.2.2.tar.gz", hash = "sha256:ae7b8b2afcbd5a912102b38befdc6487a7ed93a14ebb6af1b3f78776f8ad13e0", size = 80999238, upload-time = "2026-10-25T01:03:33.604Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/61/25/3f70ad50c1447e592f0f6c2c9a4c51e4dd577622fba5f81643c491be0f45/senko-0.1.0-cp311-cp311-macosx_14_0_arm64.whl", hash = "sha256:5155fd9abc6603db7cff5e6107dc96cb2b40d9ee79a76f70f8f144c615e170bc", size = 81020827, upload-time = "2026-04-21T03:52:55.941Z" },
-    { url = "https://files.pythonhosted.org/packages/cf/07/5347f8aef313340f8cecad157f5997fc4755fc3691436882ac806fcce83d/senko-0.1.0-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:b95a40836de872103d3d68db733d728bac78920a8c3b891586d6f82b9f924c70", size = 81002292, upload-time = "2026-04-21T03:53:00.218Z" },
-    { url = "https://files.pythonhosted.org/packages/4b/01/fdc3513d1847f306dc64cc1289e4932f3400dca93be573b6a036e40f0821/senko-0.1.0-cp311-cp311-win_amd64.whl", hash = "sha256:1e998d3bd2d879acecb38e9d957a738959c9e5c57dbd9e82f2f3149f5497d0b5", size = 80994853, upload-time = "2026-04-21T03:53:05.146Z" },
+    { url = "https://files.pythonhosted.org/packages/d7/1b/07d16df6ccc7f18d588f5fc1fe948f758014700c9c5fe747aff6c2e74b9a/senko-0.2.2-cp311-cp311-macosx_14_0_arm64.whl", hash = "sha256:96bbb196f08cb5ead5a0a683453be408736e50d2a45c5974723357d753da8a69", size = 81028074, upload-time = "2026-10-25T01:02:44.294Z" },
+    { url = "https://files.pythonhosted.org/packages/04/8e/684a0eba337fc9bbb00c34a485257c4f9bff19d2b75a891b603f8a661cdb/senko-0.2.2-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:f58f352b5996d600b68f89db1987e3060d380069753103996c43ab8a8f34d45c", size = 81010833, upload-time = "2026-10-25T01:02:48.615Z" },
+    { url = "https://files.pythonhosted.org/packages/53/35/edbd9cd5ffff21ca8cae8b9c2c60444b6297b805aeca41a7efe6f59c2470/senko-0.2.2-cp311-cp311-win_amd64.whl", hash = "sha256:34f0a9903f35ae791cf5a75be23611ca37c6d68b1c04ae55182f8e65af94dc9f", size = 81187475, upload-time = "2026-10-25T01:02:53.781Z" },
 ]
 
 [[package]]

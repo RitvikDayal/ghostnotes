@@ -1,0 +1,45 @@
+---
+title: {{ title }}
+date: {{ date }}
+{% if recorded %}recorded: "{{ recorded }}"
+{% endif %}{% if duration is not none %}duration: {{ duration }}
+{% endif %}{% if attendees %}attendees:
+{% for a in attendees %}  - {{ a }}
+{% endfor %}{% endif %}{% for key, name in speakers %}{{ key }}:{% if name %} {{ name }}{% endif %}
+{% endfor %}type: meeting
+tags: [meeting]
+{% if degraded %}degraded: [{{ degraded | join(", ") }}]
+{% endif %}---
+
+# {{ meeting_name }}
+
+> Recorded {{ date }} · transcribed locally by GhostNotes{% if degraded %} · ⚠ degraded: {{ degraded | join(", ") }}{% endif %}
+
+{% if summary %}{% if summary.summary %}## Summary
+
+{% for b in summary.summary %}- {{ b }}
+{% endfor %}
+{% endif %}{% if summary.decisions %}## Decisions
+
+{% for d in summary.decisions %}- {{ d }}
+{% endfor %}
+{% endif %}{% if actions %}## Action items
+
+{% for a in actions %}- [{{ "x" if a.done else " " }}] {{ a.text }}
+{% endfor %}
+{% endif %}{% if summary.open_questions %}## Open questions
+
+{% for q in summary.open_questions %}- {{ q }}
+{% endfor %}
+{% endif %}{% endif %}{% if key_moments %}## Key moments
+
+{% for m in key_moments %}- **{{ m.ts }}** {{ m.caption }}
+  {{ m.embed }}
+{% endfor %}
+{% endif %}{% if my_notes %}{{ my_notes }}
+
+{% endif %}## Transcript
+
+{% for u in utterances %}{{ u.label }} ({{ u.ts }}): {{ u.text }}
+
+{% endfor %}

@@ -1,0 +1,20 @@
+# Copy to ~/Library/Application Support/GhostNotes/config.yaml and edit
+vault_path: "/Users/you/Documents/Obsidian/My Vault"
+meetings_folder: "Meetings"
+my_name: "Alex"
+asr_model: "mlx-community/whisper-large-v3-turbo"
+# language: "en"   # optional; unset = detect per channel on its most voiced 30 s
+summary: true   # optional; false skips the local summary, decisions and action items
+# summary_model: "mlx-community/Qwen3-4B-Instruct-2507-4bit"   # optional; any mlx-lm chat model
+# people_folder: "People"   # optional; attendees link to <vault>/<people_folder>/<firstname-lastname>.md
+# attachments_folder: "_attachments/meetings"   # optional; key-moment pictures, one folder per meeting
+known_speakers: []   # wikilinked if matched when renaming Speaker A/B/C later
+worker_dir: "/Users/you/ghostnotes/worker"
+# App settings (all optional)
+silence_prompt_seconds: 120     # no sound this long asks "still in a meeting?"
+silence_autostop_seconds: 600   # unanswered silence this long stops and saves
+silence_threshold_db: -42       # level that counts as sound
+detect_meetings: true           # offer to record when a call app starts using the mic
+create_note_at_start: true      # create the note in the vault when recording starts
+keep_audio_days: 0              # move older meetings' audio to the Trash; 0 keeps it forever
+screenshots: true               # pictures of the meeting window's key moments (needs Screen Recording)

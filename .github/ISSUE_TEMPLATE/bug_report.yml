@@ -1,0 +1,49 @@
+name: Bug report
+description: Something doesn't work as described in the README.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please don't attach recordings, transcripts or notes from real meetings:
+        they contain other people's words. Logs can contain meeting names, so look them over first.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Start a recording with ⌃⌥R\n2. ..."
+  - type: input
+    id: version
+    attributes:
+      label: GhostNotes version
+      description: Run `cd worker && uv run ghostnotes-worker --version`, or give the release tag.
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version and Mac model
+      placeholder: macOS 15.2, MacBook Air M2
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install it?
+      options:
+        - Built from source (make install)
+        - Downloaded the release zip
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log lines
+      description: From `~/Library/Logs/GhostNotes/` (menu → Open Logs). Remove meeting names you don't want public.
+      render: text

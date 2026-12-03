@@ -1,0 +1,31 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: bash app/scripts/build.sh
+      - name: Package (ad-hoc signed, not notarized)
+        run: |
+          mkdir -p dist
+          APP="$PWD/dist/GhostNotes.app" ALLOW_ADHOC=1 SKIP_AGENT=1 bash app/scripts/bundle.sh
+          cd dist
+          ditto -c -k --keepParent GhostNotes.app "GhostNotes-${GITHUB_REF_NAME}-macos-arm64.zip"
+          shasum -a 256 GhostNotes-*.zip > SHA256SUMS.txt
+      - name: Release notes from CHANGELOG.md
+        run: |
+          awk -v v="${GITHUB_REF_NAME#v}" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ && f {exit} f' CHANGELOG.md > notes.md
+          test -s notes.md || { echo "CHANGELOG.md has no section for ${GITHUB_REF_NAME#v}"; exit 1; }
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.zip dist/SHA256SUMS.txt --title "GhostNotes $GITHUB_REF_NAME" --notes-file notes.md

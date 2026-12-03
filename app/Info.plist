@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+    <key>CFBundleIdentifier</key><string>io.github.ritvikdayal.ghostnotes</string>
+    <key>CFBundleName</key><string>GhostNotes</string>
+    <key>CFBundleExecutable</key><string>GhostNotes</string>
+    <key>CFBundleVersion</key><string>1.0.0</string>
+    <key>CFBundleShortVersionString</key><string>1.0.0</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>LSMinimumSystemVersion</key><string>14.4</string>
+    <key>LSUIElement</key><true/>
+    <key>NSMicrophoneUsageDescription</key><string>GhostNotes records your microphone during meetings you start.</string>
+    <key>NSCalendarsFullAccessUsageDescription</key><string>GhostNotes names each recording after your calendar event and lists its attendees in the note.</string>
+    <key>NSAudioCaptureUsageDescription</key><string>GhostNotes records system audio during meetings you start.</string>
+</dict></plist>

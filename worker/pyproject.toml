@@ -17,7 +17,7 @@ dependencies = [
 ghostnotes-worker = "ghostnotes_worker.cli:main"
 
 [dependency-groups]
-dev = ["pytest>=8", "pytest-mock>=3", "ruff>=0.4"]
+dev = ["pytest>=8", "pytest-mock>=3.17.0", "ruff>=0.4"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
